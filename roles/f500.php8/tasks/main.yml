@@ -17,6 +17,14 @@
     force: yes
     url: https://packages.sury.org/php/apt.gpg
 
+- name: Remove competing Sury source and key files
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: absent
+  loop:
+    - /etc/apt/sources.list.d/packages_sury_org_php.list
+    - /usr/share/keyrings/sury-keyring.gpg
+
 - name: Add the deb.sury.org repository
   apt_repository:
     repo: "deb https://packages.sury.org/php/ {{ ansible_distribution_release }} main"
