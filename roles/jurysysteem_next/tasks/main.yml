@@ -95,3 +95,29 @@
     mode: 0600
   no_log: true
   when: not jurysysteem_next_env_stat.stat.exists
+
+# Active upstream snippet for the nginx proxy. Written once, only when missing:
+# the deploy (m6-e12-02) flips this one file between blue 3400 and green 3401
+# with sudo nginx -t + reload, so a re-run here must never reset it.
+
+- name: Create the nginx snippets directory
+  file:
+    path: /etc/nginx/snippets
+    state: directory
+    owner: root
+    group: root
+    mode: 0755
+
+- name: Check for an existing staging upstream snippet
+  stat:
+    path: /etc/nginx/snippets/jurysysteem_next_staging-upstream.conf
+  register: jurysysteem_next_upstream_stat
+
+- name: Create staging upstream snippet (blue port 3400) when missing
+  copy:
+    content: "proxy_pass http://127.0.0.1:{{ jurysysteem_next_staging_upstream_port | default(3400) }};\n"
+    dest: /etc/nginx/snippets/jurysysteem_next_staging-upstream.conf
+    owner: "{{ deploy_user }}"
+    group: "{{ deploy_user }}"
+    mode: 0644
+  when: not jurysysteem_next_upstream_stat.stat.exists
