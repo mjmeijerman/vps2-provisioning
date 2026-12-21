@@ -1,0 +1,47 @@
+server {
+    listen      80;
+    listen      [::]:80;
+    server_name {{ item.domains | join(' ') }};
+
+    location / {
+        return 301 https://$host$request_uri;
+    }
+
+    location /.well-known/acme-challenge {
+        root {{ nginx_www_dir }};
+        log_not_found off;
+        try_files $uri =404;
+    }
+
+    access_log off;
+}
+
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    server_name {{ item.domains | join(' ') }};
+
+    server_tokens off;
+
+    access_log {{ item.log_path|default('/var/log/nginx/') }}{{ item.domains | first }}-ssl-access.log;
+    error_log  {{ item.log_path|default('/var/log/nginx/') }}{{ item.domains | first }}-ssl-error.log;
+
+    ssl_certificate_key     /etc/letsencrypt/live/{{ item.domains | first }}/privkey.pem;
+    ssl_certificate         /etc/letsencrypt/live/{{ item.domains | first }}/fullchain.pem;
+    ssl_trusted_certificate /etc/letsencrypt/live/{{ item.domains | first }}/chain.pem;
+
+    {% for key, value in (nginx_http_headers_default | combine(nginx_http_headers) | combine(item.headers | default({}))).items() -%}
+        add_header  {{ key }} "{{ value }}"  always;
+    {% endfor %}
+
+    location / {
+        proxy_pass http://127.0.0.1:{{ item.upstream_port }};
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-Host $host;
+        proxy_hide_header Server;
+    }
+}
