@@ -41,18 +41,3 @@
 - name: Install Node.js & NPM
   apt:
     name: nodejs
-
-- name: Check temp directory
-  command: npm -g config get tmp
-  register: npm_tmp_dir
-  changed_when: False
-
-- name: Set temp directory
-  command: npm -g config set tmp /tmp
-  when: npm_tmp_dir.stdout != '/tmp'
-
-- name: Remove old temp directory
-  file:
-    path: "{{ npm_tmp_dir.stdout }}"
-    state: absent
-  when: npm_tmp_dir.stdout != '/tmp'
