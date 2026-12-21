@@ -4,6 +4,7 @@ nginx_server_templates_jurysysteem_next_staging:
   - name: jurysysteem_next_staging
     src: "{{ inventory_dir }}/roles/webserver/templates/proxy.conf.j2"
     upstream_port: 3400
+    upstream_snippet: jurysysteem-next-staging-upstream.conf
     domains:
         - "new-staging.jurysysteem.nl"
 
