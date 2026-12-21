@@ -6,3 +6,7 @@ nginx_server_templates_jurysysteem_next_staging:
     upstream_port: 3400
     domains:
         - "new-staging.jurysysteem.nl"
+
+# Active blue/green upstream port the deploy writes into its snippet.
+# Blue (active) 3400, green (standby) 3401, both bound on 127.0.0.1 only.
+jurysysteem_next_staging_upstream_port: 3400

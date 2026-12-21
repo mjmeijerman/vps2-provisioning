@@ -35,7 +35,7 @@ server {
     {% endfor %}
 
     location / {
-        proxy_pass http://127.0.0.1:{{ item.upstream_port }};
+        include /etc/nginx/snippets/{{ item.upstream_snippet | default(item.name ~ '-upstream.conf') }};
         proxy_http_version 1.1;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
