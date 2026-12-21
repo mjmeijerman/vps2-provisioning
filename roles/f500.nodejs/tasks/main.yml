@@ -17,6 +17,17 @@
   args:
     creates: /etc/apt/keyrings/nodesource.gpg
 
+- name: Remove competing NodeSource source and key files
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: absent
+  loop:
+    - /etc/apt/sources.list.d/nodesource.sources
+    - /etc/apt/sources.list.d/nodesource.list
+    - /etc/apt/trusted.gpg.d/nodesource
+    - /etc/apt/sources.list.d/deb_nodesource_com_node_20_x.list
+    - /usr/share/keyrings/nodesource.gpg
+
 - name: Add the nodesource.com repository
   apt_repository:
     repo: "deb [signed-by=/etc/apt/keyrings/nodesource.gpg] https://deb.nodesource.com/node_{{ nodejs_version }} nodistro main"
